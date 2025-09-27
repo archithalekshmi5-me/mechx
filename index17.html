@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Seize Your Day</title>
+<style>
+  /* Body & Background Image */
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: url("https://images.unsplash.com/photo-1519389950473-47ba0277781c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1950&q=80") no-repeat center center fixed;
+    background-size: cover;
+    color: white;
+    text-align: center;
+    font-weight: bold;
+    position: relative;
+    overflow: hidden;
+  }
+  /* Black glass morphism overlay */
+  body::before {
+    content:'';
+    position: fixed;
+    top:0; left:0; right:0; bottom:0;
+    background: rgba(0,0,0,0.6); /* black translucent */
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    z-index: 0;
+  }
+  body > * { position: relative; z-index: 1; }
+
+  /* Top Navigation Bar (simple) */
+  .topnav {
+    position: fixed;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    justify-content: center;
+    z-index: 2000;
+  }
+  .topnav button {
+    background: rgba(255,255,255,0.15); /* subtle white */
+    border: none;
+    color: white;
+    margin: 10px 15px;
+    padding: 10px 20px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: bold;
+    backdrop-filter: blur(8px);
+    transition: background 0.3s;
+  }
+  .topnav button:hover { background: rgba(255,255,255,0.25); }
+
+  /* Slideshow */
+  #splash {
+    position: fixed;
+    top:0; left:0; right:0; bottom:0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+  }
+  .slide { display: none; width: 80%; }
+  .slide.active {
+    display: block;
+    animation: fade 1s ease-in-out;
+    padding: 40px;
+    border-radius: 20px;
+    background: rgba(0,0,0,0.6); /* black glass */
+    backdrop-filter: blur(12px);
+    text-align: center;
+  }
+  @keyframes fade { from {opacity:0;} to{opacity:1;} }
+  #splash h1 { font-size: 100px; color: gold; margin:0; }
+  #splash p { font-size: 36px; margin-top:20px; color:#f5deb3; }
+
+  /* Pages & Glass Containers */
+  .page { display: none; margin-top: 100px; }
+  .activePage { display: block; }
+  .glass {
+    background: rgba(0,0,0,0.6); /* black glass */
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: 15px;
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 20px;
+    margin: 20px auto;
+    width: 90%;
+    max-width: 1000px;
+  }
+  ul { list-style: none; padding: 0; }
+  ul li { margin: 8px 0; }
+  input, textarea { padding:8px; margin:6px 0; border-radius:8px; border:none; width:80%; font-weight:bold; }
+
+  /* Calendar */
+  .calendar { display:grid; grid-template-columns: repeat(7,1fr); gap:5px; margin:20px; }
+  .day {
+    background: rgba(0,0,0,0.6); /* black glass */
+    color:white;
+    min-height:100px;
+    border-radius:10px;
+    padding:5px;
+    font-size:14px;
+    text-align:left;
+    overflow-y:auto;
+    backdrop-filter: blur(8px);
+  }
+  .day input { width:90%; margin-top:5px; font-size:12px; }
+
+  /* Pomodoro */
+  .timer {
+    margin-top:20px;
+    font-size:30px;
+    font-weight:bold;
+    text-shadow: 2px 2px 6px #000;
+  }
+</style>
+</head>
+<body>
+
+<!-- Slideshow -->
+<div id="splash">
+  <div class="slide active">
+    <h1>Welcome!</h1>
+    <p>Seize Your Day and Stay Motivated 💪</p>
+  </div>
+  <div class="slide">
+    <h1>“The Future Depends on What You Do Today.”</h1>
+  </div>
+  <div class="slide">
+    <h1>“Small Steps Every Day Lead to Big Results.”</h1>
+  </div>
+</div>
+
+<!-- Top Navigation -->
+<div class="topnav" id="topNav" style="display:none;">
+  <button onclick="showPage('shortTasks')">Short Term Tasks</button>
+  <button onclick="showPage('longTasks')">Long Term Tasks</button>
+  <button onclick="showPage('calendarPage')">2025 Calendar</button>
+  <button onclick="showPage('timerPage')">Pomodoro Timer</button>
+</div>
+
+<!-- Pages -->
+<div id="shortTasks" class="page activePage glass">
+  <h2 style="color:brown;">Short Term Tasks ✅</h2>
+  <ul id="shortList"></ul>
+  <input type="text" id="shortInput" placeholder="Add task">
+  <button onclick="addTask('short')">Add</button>
+</div>
+
+<div id="longTasks" class="page glass">
+  <h2 style="color:brown;">Long Term Tasks 📌</h2>
+  <ul id="longList"></ul>
+  <input type="text" id="longInput" placeholder="Add task">
+  <button onclick="addTask('long')">Add</button>
+</div>
+
+<div id="calendarPage" class="page glass">
+  <h2 style="color:brown;">2025 Calendar 🗓️</h2>
+  <div class="calendar" id="calendar"></div>
+</div>
+
+<div id="timerPage" class="page glass">
+  <h2 style="color:brown;">Pomodoro Timer ⏱️</h2>
+  <p id="affirmation" style="color:brown; font-style:italic;">You can do it! 💪</p>
+  <label>Focus (minutes): <input type="number" id="focusTime" value="25"></label><br>
+  <label>Rest (minutes): <input type="number" id="restTime" value="5"></label><br>
+  <button onclick="startTimer()">Start</button>
+  <div class="timer" id="timerDisplay">00:00</div>
+</div>
+
+<script>
+  // Slideshow 2s auto
+  let currentSlide = 0;
+  const slides = document.querySelectorAll('.slide');
+  let slideTimer = setInterval(nextSlide, 2000);
+  function showSlide(n){ slides.forEach((s,i)=>s.classList.toggle('active', i===n)); }
+  function nextSlide(){
+    currentSlide++;
+    if(currentSlide>=slides.length){ closeSplash(); return; }
+    showSlide(currentSlide);
+  }
+  function closeSplash(){
+    document.getElementById("splash").style.display="none";
+    document.getElementById("topNav").style.display="flex";
+    clearInterval(slideTimer);
+  }
+
+  // Page Navigation
+  function showPage(id){
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('activePage'));
+    document.getElementById(id).classList.add('activePage');
+  }
+
+  // Task Add
+  function addTask(type){
+    const input=document.getElementById(type+'Input');
+    const list=document.getElementById(type+'List');
+    if(input.value.trim()!==''){
+      const li=document.createElement('li');
+      const checkbox=document.createElement('input');
+      checkbox.type='checkbox';
+      checkbox.onchange=()=>{ if(checkbox.checked) alert("🎉 Task Completed! Great job!"); };
+      li.appendChild(checkbox);
+      li.appendChild(document.createTextNode(' '+input.value));
+      list.appendChild(li);
+      input.value='';
+    }
+  }
+
+  // Pomodoro
+  let timer, timeLeft;
+  function startTimer(){
+    const focus=parseInt(document.getElementById('focusTime').value)*60;
+    const rest=parseInt(document.getElementById('restTime').value)*60;
+    timeLeft=focus;
+    document.getElementById('affirmation').textContent="🔥 Stay focused, you can do it!";
+    updateDisplay();
+    clearInterval(timer);
+    timer=setInterval(()=>{
+      timeLeft--;
+      updateDisplay();
+      if(timeLeft<=0){
+        clearInterval(timer);
+        alert("🎉 Focus session done! Take a rest!");
+        timeLeft=rest;
+        timer=setInterval(()=>{
+          timeLeft--;
+          updateDisplay();
+          if(timeLeft<=0){ clearInterval(timer); alert("🚀 Rest over! Back to work!"); }
+        },1000);
+      }
+    },1000);
+  }
+  function updateDisplay(){
+    const minutes=Math.floor(timeLeft/60);
+    const seconds=timeLeft%60;
+    document.getElementById('timerDisplay').textContent=
+      String(minutes).padStart(2,'0')+":"+String(seconds).padStart(2,'0');
+  }
+
+  // Calendar (January demo)
+  function generateCalendar(){
+    const calendarDiv=document.getElementById("calendar");
+    calendarDiv.innerHTML="";
+    for(let i=1;i<=31;i++){
+      const dayDiv=document.createElement("div");
+      dayDiv.className="day";
+      dayDiv.innerHTML=`<b>${i} Jan 2025</b><br><input type='text' placeholder='Task...'>`;
+      calendarDiv.appendChild(dayDiv);
+    }
+  }
+  generateCalendar();
+</script>
+
+</body>
+</html>
